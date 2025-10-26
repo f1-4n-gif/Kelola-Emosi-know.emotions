@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruang Nyaman - Pengelolaan Emosi</title>
+    <!-- Memuat Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat ikon (Heroicons) --><script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+    
+    <style>
+        /* Menggunakan font Inter dari Tailwind */
+        @import url('https://rsms.me/inter/inter.css');
+        html {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* [BARU] Efek transisi antar halaman */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+
+        /* [BARU] Animasi untuk Latihan Interaktif */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .slide-in-up {
+            animation: slideInUp 0.5s ease-out forwards;
+        }
+
+
+        /* [BARU] Style untuk Mencetak (Print) */
+        @media print {
+            /* Sembunyikan semua yang tidak perlu */
+            body.printing-guide header,
+            body.printing-guide footer,
+            body.printing-guide .page-content:not(#panduan-guru),
+            body.printing-guide #panduan-guru .non-printable,
+            body.printing-result header,
+            body.printing-result footer,
+            body.printing-result .page-content:not(#hasil),
+            body.printing-result #hasil .non-printable-hasil {
+                display: none !important;
+            }
+
+            /* Atur body untuk cetak */
+            body.printing-guide,
+            body.printing-result {
+                background-color: #ffffff;
+                color: #000000;
+                font-size: 12pt;
+                padding: 0;
+                margin: 0;
+            }
+
+            /* Tampilkan hanya bagian yang relevan */
+            body.printing-guide #panduan-guru,
+            body.printing-result #hasil {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 1in !important; /* Margin printer */
+                margin: 0 !important;
+            }
+
+            /* Hapus bayangan dan batas pada elemen yang dicetak */
+            body.printing-guide #panduan-guru > div,
+            body.printing-result #hasil > div {
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            /* Hentikan halaman terpotong di tengah */
+            body.printing-guide .printable-section {
+                page-break-inside: avoid;
+                margin-top: 20px;
+            }
+
+            /* Style untuk cetak Hasil Kuis */
+            body.printing-result #hasil h2,
+            body.printing-result #hasil #hasil-nama-siswa,
+            body.printing-result #hasil #quiz-result {
+                text-align: center !important;
+            }
+            
+            body.printing-result #hasil #quiz-rubric,
+            body.printing-result #hasil #quiz-next-steps {
+                 max-width: 100% !important;
+                 text-align: left !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-red-50 text-gray-900">
+
+    <!-- Header / Navigasi --><header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo / Judul --><div class="text-2xl font-bold text-red-600">
+                Ruang Nyaman
+            </div>
+
+            <!-- Menu Desktop --><div class="hidden md:flex space-x-6">
+                <a href="#home" onclick="showPage('home')" class="nav-link text-gray-600 hover:text-red-600">Beranda</a>
+                <a href="#modul" onclick="showPage('modul')" class="nav-link text-gray-600 hover:text-red-600">Mengenal Emosi</a>
+                <a href="#latihan" onclick="showPage('latihan')" class="nav-link text-gray-600 hover:text-red-600">Latihan</a>
+                <a href="#kuis" onclick="showPage('kuis')" class="nav-link text-gray-600 hover:text-red-600">Kuis</a>
+                <a href="#panduan-guru" onclick="showPage('panduan-guru')" class="nav-link text-gray-600 hover:text-red-600">Panduan Guru</a>
+            </div>
+
+            <!-- Tombol Menu Mobile --><div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-600 hover:text-red-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Menu Mobile (Dropdown) --><div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg">
+            <a href="#home" onclick="showPage('home')" class="block py-2 px-6 text-gray-600 hover:bg-red-50">Beranda</a>
+            <a href="#modul" onclick="showPage('modul')" class="block py-2 px-6 text-gray-600 hover:bg-red-50">Mengenal Emosi</a>
+            <a href="#latihan" onclick="showPage('latihan')" class="block py-2 px-6 text-gray-600 hover:bg-red-50">Latihan</a>
+            <a href="#kuis" onclick="showPage('kuis')" class="block py-2 px-6 text-gray-600 hover:bg-red-50">Kuis</a>
+            <a href="#panduan-guru" onclick="showPage('panduan-guru')" class="block py-2 px-6 text-gray-600 hover:bg-red-50">Panduan Guru</a>
+        </div>
+    </header>
+
+    <!-- Konten Utama Aplikasi --><main class="container mx-auto px-6 py-12 min-h-screen">
+
+        <!-- Halaman Beranda --><section id="home" class="page-content active">
+            <div class="text-center">
+                <div class="bg-white p-10 rounded-xl shadow-lg max-w-3xl mx-auto">
+                    <ion-icon name="happy-outline" class="text-8xl text-red-500 mx-auto"></ion-icon>
+                    <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mt-4 mb-6">Kelola Emosi, Ciptakan Lingkungan Belajar Positif</h1>
+                    <p class="text-lg text-gray-600 mb-10">
+                        Memahami dan mengelola emosi adalah kunci untuk membangun suasana kelas yang empatik, suportif, dan kondusif untuk belajar.
+                    </p>
+                    <button onclick="showPage('modul')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full text-lg transition duration-300 transform hover:scale-105">
+                        Mulai Pembelajaran Emosi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Halaman Modul Pembelajaran Emosi --><section id="modul" class="page-content">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Mengenal Emosi</h2>
+                
+                <!-- Grid Emosi --><div class="grid md:grid-cols-2 gap-6 mb-10">
+                    <!-- Senang --><div class="border border-gray-200 p-5 rounded-lg bg-yellow-50">
+                        <div class="flex items-center mb-3">
+                            <ion-icon name="happy-outline" class="text-4xl text-yellow-500 mr-3"></ion-icon>
+                            <h3 class="text-2xl font-semibold text-yellow-700">Senang</h3>
+                        </div>
+                        <p class="text-gray-700 mb-2">Perasaan gembira atau puas. Contoh: "Siswa A tersenyum lebar saat mendapat nilai bagus."</p>
+                    </div>
+                    <!-- Sedih --><div class="border border-gray-200 p-5 rounded-lg bg-blue-50">
+                        <div class="flex items-center mb-3">
+                            <ion-icon name="sad-outline" class="text-4xl text-blue-500 mr-3"></ion-icon>
+                            <h3 class="text-2xl font-semibold text-blue-700">Sedih</h3>
+                        </div>
+                        <p class="text-gray-700 mb-2">Perasaan duka atau kecewa. Contoh: "Siswa B terlihat murung karena tidak diajak bermain oleh temannya."</p>
+                    </div>
+                    <!-- Marah --><div class="border border-gray-200 p-5 rounded-lg bg-red-50">
+                        <div class="flex items-center mb-3">
+                            <ion-icon name="flame-outline" class="text-4xl text-red-500 mr-3"></ion-icon>
+                            <h3 class="text-2xl font-semibold text-red-700">Marah</h3>
+                        </div>
+                        <p class="text-gray-700 mb-2">Perasaan tidak suka yang kuat. Contoh: "Siswa C membanting pintu karena diejek temannya."</p>
+                    </div>
+                    <!-- Takut --><div class="border border-gray-200 p-5 rounded-lg bg-cyan-50">
+                        <div class="flex items-center mb-3">
+                            <ion-icon name="help-buoy-outline" class="text-4xl text-cyan-500 mr-3"></ion-icon>
+                            <h3 class="text-2xl font-semibold text-cyan-700">Takut</h3>
+                        </div>
+                        <p class="text-gray-700 mb-2">Perasaan khawatir akan bahaya. Contoh: "Siswa D gemetar saat akan presentasi di depan kelas."</p>
+                    </div>
+                </div>
+
+                <!-- Teknik Mengelola Emosi --><h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Teknik Mengelola Emosi</h3>
+                <div class="space-y-4 max-w-3xl mx-auto">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-lg text-red-700">Teknik Pernapasan Sadar (4-7-8)</h4>
+                        <p class="text-gray-600">Tarik napas 4 detik, tahan 7 detik, hembuskan perlahan 8 detik. Ulangi 3 kali.</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-lg text-red-700">Jeda 5 Detik</h4>
+                        <p class="text-gray-600">Saat emosi memuncak, berhenti. Hitung 1 sampai 5 sebelum merespons.</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-lg text-red-700">Menulis Jurnal Perasaan</h4>
+                        <p class="text-gray-600">Tuangkan apa yang dirasakan ke dalam tulisan untuk melihatnya lebih objektif.</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-lg text-red-700">Komunikasi Asertif</h4>
+                        <p class="text-gray-600">Sampaikan perasaan dengan jujur tanpa menyalahkan. Gunakan "Saya merasa..." (Contoh: "Saya merasa sedih ketika...")</V>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Halaman Latihan Interaktif --><section id="latihan" class="page-content">
+            <div class="bg-white p-8 rounded-xl shadow-lg text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Latihan Interaktif</h2>
+                <p class="text-gray-600 mb-8">Apa yang sedang Anda atau siswa Anda rasakan saat ini?</p>
+
+                <!-- Pilihan Emosi --><div class="flex flex-wrap justify-center gap-4 mb-10">
+                    <button onclick="showEmotionSteps('marah')" class="flex flex-col items-center p-4 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition duration-300 w-32">
+                        <ion-icon name="flame-outline" class="text-5xl mb-2"></ion-icon>
+                        <span class="font-semibold">Marah</span>
+                    </button>
+                    <button onclick="showEmotionSteps('sedih')" class="flex flex-col items-center p-4 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition duration-300 w-32">
+                        <ion-icon name="sad-outline" class="text-5xl mb-2"></ion-icon>
+                        <span class="font-semibold">Sedih</span>
+                    </button>
+                    <button onclick="showEmotionSteps('takut')" class="flex flex-col items-center p-4 bg-cyan-100 hover:bg-cyan-200 text-cyan-700 rounded-lg transition duration-300 w-32">
+                        <ion-icon name="help-buoy-outline" class="text-5xl mb-2"></ion-icon>
+                        <span class="font-semibold">Takut</span>
+                    </button>
+                    <button onclick="showEmotionSteps('cemas')" class="flex flex-col items-center p-4 bg-yellow-100 hover:bg-yellow-200 text-yellow-700 rounded-lg transition duration-300 w-32">
+                        <ion-icon name="hourglass-outline" class="text-5xl mb-2"></ion-icon>
+                        <span class="font-semibold">Cemas</span>
+                    </button>
+                </div>
+
+                <!-- Hasil Langkah Pengelolaan --><div id="emotion-steps" class="max-w-xl mx-auto text-left">
+                    <!-- Konten dimuat oleh JavaScript --></div>
+            </div>
+        </section>
+
+        <!-- Halaman Kuis --><section id="kuis" class="page-content">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Kuis Pengenalan Emosi</h2>
+                
+                <!-- [BARU] Form Identitas Pengguna --><div id="quiz-intro" class="max-w-md mx-auto">
+                    <p class="text-gray-600 mb-6 text-center">Silakan isi nama dan kelas Anda sebelum memulai kuis.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="student-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap:</label>
+                            <input type="text" id="student-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500" placeholder="Mis: Budi Setiawan">
+                        </div>
+                        <div>
+                            <label for="student-class" class="block text-sm font-medium text-gray-700 mb-1">Kelas:</label>
+                            <input type="text" id="student-class" class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500" placeholder="Mis: Kelas 8A">
+                        </div>
+                    </div>
+                    <button onclick="startQuiz()" class="mt-8 w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full text-lg transition duration-300">
+                        Mulai Kuis
+                    </button>
+                </div>
+
+                <!-- Kontainer kuis, disembunyikan awalnya --><div id="quiz-container" class="space-y-6 hidden">
+                    <!-- Pertanyaan kuis akan dimuat oleh JavaScript --></div>
+                <!-- Tombol submit, disembunyikan awalnya --><button id="submit-quiz" onclick="submitQuiz()" class="mt-8 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full text-lg transition duration-300 hidden">
+                    Selesai & Lihat Hasil
+                </button>
+            </div>
+        </section>
+
+        <!-- Halaman Panduan Guru --><section id="panduan-guru" class="page-content">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <div class="flex justify-between items-center mb-6 non-printable">
+                    <h2 class="text-3xl font-bold text-gray-800">Panduan untuk Guru</h2>
+                    <button onclick="printGuide()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded-full transition duration-300 flex items-center">
+                        <ion-icon name="download-outline" class="mr-2"></ion-icon>
+                        Unduh (PDF)
+                    </button>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="printable-section">
+                        <h3 class="text-xl font-semibold text-red-700 mb-2">Menghadapi Siswa dengan Berbagai Emosi</h3>
+                        <p class="text-gray-700">Kunci utamanya adalah validasi. Akui perasaan mereka tanpa menghakimi.</p>
+                        <ul class="list-disc list-inside ml-4 text-gray-600 space-y-1 mt-2">
+                            <li><strong>Jika Marah:</strong> "Ibu/Bapak lihat kamu sedang marah. Mari kita bicara di tempat yang lebih tenang."</li>
+                            <li><strong>Jika Sedih:</strong> "Tidak apa-apa merasa sedih. Ibu/Bapak di sini jika kamu ingin bercerita."</li>
+                            <li><strong>Jika Takut/Cemas:</strong> "Ibu/Bapak mengerti ini sulit bagimu. Mari kita coba hadapi bersama perlahan."</li>
+                        </ul>
+                    </div>
+                    <div class="printable-section border-t pt-6">
+                        <h3 class="text-xl font-semibold text-red-700 mb-2">Strategi Menenangkan Suasana Kelas</h3>
+                        <ul class="list-disc list-inside ml-4 text-gray-600 space-y-1">
+                            <li><strong>"Emotion Check-in":</strong> Mulai pelajaran dengan bertanya "Apa yang kamu rasakan hari ini?" (bisa dengan skala 1-5).</li>
+                            <li><strong>"Pojok Tenang":</strong> Sediakan area kecil di kelas di mana siswa bisa menenangkan diri sejenak.</li>
+                            <li><strong>Jeda Bersama:</strong> Jika suasana kelas tegang, ajak semua siswa melakukan teknik pernapasan sadar selama 1 menit.</li>
+                        </ul>
+                    </div>
+                    <div class="printable-section border-t pt-6">
+                        <h3 class="text-xl font-semibold text-red-700 mb-2">Cara Memberi Dukungan Emosional</h3>
+                        <ul class="list-disc list-inside ml-4 text-gray-600 space-y-1">
+                            <li><strong>Dengarkan Aktif:</strong> Fokus penuh pada siswa, jangan menyela.</li>
+                            <li><strong>Jangan Menghakimi:</strong> Hindari kalimat seperti "Begitu saja kok marah/sedih?"</li>
+                            <li><strong>Tawarkan Bantuan, Bukan Solusi:</strong> Tanyakan, "Apa yang bisa Ibu/Bapak bantu agar kamu merasa lebih baik?"</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Halaman Hasil & Refleksi (untuk Kuis) --><section id="hasil" class="page-content">
+            <div class="bg-white p-8 rounded-xl shadow-lg text-center">
+                
+                <!-- Menampilkan nama siswa --><div id="hasil-nama-siswa" class="text-2xl font-semibold text-red-700 mb-4">
+                    <!-- Nama siswa dimuat oleh JavaScript --></div>
+
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Hasil Kuis Anda</h2>
+                
+                <div id="quiz-result" class="text-5xl font-bold text-red-600 mb-4">
+                    <!-- Skor dimuat oleh JavaScript --></div>
+                
+                <!-- Rubrik Penilaian --><div id="quiz-rubric" class="max-w-xl mx-auto text-left bg-gray-50 p-5 rounded-lg border border-gray-200 mb-6">
+                    <!-- Konten rubrik dimuat oleh JavaScript --></div>
+
+                <!-- Apa yang harus dilakukan --><div id="quiz-next-steps" class="text-lg text-gray-700 max-w-xl mx-auto text-left">
+                    <!-- Saran/langkah selanjutnya dimuat oleh JavaScript --></div>
+
+                <!-- Dibungkus div untuk non-printable --><div class="mt-8 flex flex-wrap justify-center gap-4 non-printable-hasil">
+                    <button onclick="showPage('kuis')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full text-lg transition duration-300">
+                        Coba Kuis Lagi
+                    </button>
+                    <!-- Tombol Cetak Hasil --><button onclick="printQuizResult()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-full text-lg transition duration-300">
+                        Cetak Hasil
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer --><footer class="bg-white mt-12 py-6 border-t border-gray-200">
+        <div class="container mx-auto px-6 text-center text-gray-500">
+            <p>&copy; 2025 Ruang Nyaman. Aplikasi ini dikembangkan oleh ALFIAN untuk mendukung kesejahteraan emosional di sekolah.</p>
+        </div>
+    </footer>
+
+
+    <script>
+        // Data Kuis
+        const quizData = [
+            {
+                question: "Siswa A terlihat diam, matanya berkaca-kaca, dan menyendiri di pojok kelas setelah pembagian kelompok. Emosi apa yang mungkin ia rasakan?",
+                options: ["Marah", "Sedih", "Senang", "Takut"],
+                answer: "Sedih"
+            },
+            {
+                question: "Siswa B meremas kertasnya dan berbicara dengan nada tinggi karena temannya tidak sengaja menjatuhkan tempat pensilnya. Emosi apa yang ia tunjukkan?",
+                options: ["Marah", "Cemas", "Senang", "Sedih"],
+                answer: "Marah"
+            },
+            {
+                question: "Saat guru mengumumkan akan ada kuis mendadak, Siswa C mulai mengetuk-ngetukkan pensilnya dengan cepat dan terlihat gelisah. Emosi apa ini?",
+                options: ["Senang", "Sedih", "Cemas", "Marah"],
+                answer: "Cemas"
+            },
+            {
+                question: "Siswa D tersenyum lebar dan langsung berlari memeluk temannya saat tim mereka menang lomba. Emosi apa yang ia rasakan?",
+                options: ["Takut", "Marah", "Sedih", "Senang"],
+                answer: "Senang"
+            },
+            {
+                question: "Siswa E terlihat pucat dan menghindari kontak mata saat guru mulai memeriksa PR yang belum ia kerjakan. Emosi apa yang mungkin ia rasakan?",
+                options: ["Senang", "Marah", "Takut", "Sedih"],
+                answer: "Takut"
+            },
+            {
+                question: "Siswa F mengeluh pusing dan memegang kepalanya saat melihat tumpukan tugas yang harus dikumpulkan besok. Emosi apa yang paling dominan?",
+                options: ["Senang", "Cemas", "Marah", "Sedih"],
+                answer: "Cemas"
+            }
+        ];
+
+        // Fungsi Navigasi Halaman
+        let currentPage = 'home';
+        let currentStudentName = ''; // Untuk menyimpan nama siswa
+        let currentStudentClass = ''; // Untuk menyimpan kelas siswa
+
+        function showPage(pageId) {
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+                page.classList.remove('fadeIn'); // Hapus kelas animasi
+            });
+
+            // Tampilkan halaman yang dipilih
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                // Tambahkan delay kecil agar animasi bisa berjalan lagi
+                setTimeout(() => {
+                    targetPage.classList.add('fadeIn');
+                }, 10);
+                currentPage = pageId;
+                window.scrollTo(0, 0); // Gulir ke atas
+            }
+
+            // Muat ulang kuis setiap kali halaman kuis dibuka
+            if (pageId === 'kuis') {
+                // Reset ke tampilan intro, jangan render kuis dulu
+                document.getElementById('quiz-intro').style.display = 'block';
+                document.getElementById('quiz-container').style.display = 'none';
+                document.getElementById('submit-quiz').style.display = 'none';
+                document.getElementById('quiz-container').innerHTML = ''; // Pastikan kuis lama bersih
+                
+                // Kosongkan input
+                const nameInput = document.getElementById('student-name');
+                const classInput = document.getElementById('student-class');
+                nameInput.value = '';
+                classInput.value = '';
+                nameInput.classList.remove('border-red-500');
+                classInput.classList.remove('border-red-500');
+            }
+
+            // Tutup menu mobile jika terbuka
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // Fungsi Latihan Interaktif
+        function showEmotionSteps(emotion) {
+            const stepsContainer = document.getElementById('emotion-steps');
+            let content = '';
+            let color = 'blue'; // Default color for steps container if needed.
+
+            switch (emotion) {
+                case 'marah':
+                    color = 'red';
+                    content = `
+                        <h3 class="text-2xl font-semibold text-red-700 mb-4">Langkah Mengelola Amarah</h3>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Jeda 5 Detik.</strong> Berhenti. Jangan bereaksi dulu.</li>
+                            <li><strong>Tarik Napas Dalam (4-7-8).</strong> Lakukan 3 kali untuk menenangkan sistem saraf.</li>
+                            <li><strong>Validasi Perasaan.</strong> Katakan pada diri sendiri, "Saya merasa marah, dan itu wajar."</li>
+                            <li><strong>Cari Tahu Pemicu.</strong> Apa yang membuat saya marah?</li>
+                            <li><strong>Komunikasi Asertif (Jika perlu).</strong> "Saya merasa tidak nyaman ketika..."</li>
+                        </ol>
+                    `;
+                    break;
+                case 'sedih':
+                    color = 'blue';
+                    content = `
+                        <h3 class="text-2xl font-semibold text-blue-700 mb-4">Langkah Mengelola Kesedihan</h3>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Izinkan Diri Merasa Sedih.</strong> Menangis itu wajar dan sehat.</li>
+                            <li><strong>Tulis di Jurnal.</strong> Tuangkan apa yang membuatmu sedih.</li>
+                            <li><strong>Bicara dengan Orang Tepercaya.</strong> (Teman, Guru, Orang Tua).</li>
+                            <li><strong>Lakukan Aktivitas Ringan.</strong> Jalan kaki, mendengarkan musik yang tenang, atau menggambar.</li>
+                        </ol>
+                    `;
+                    break;
+                case 'takut':
+                    color = 'cyan'; // Changed from purple to cyan
+                    content = `
+                        <h3 class="text-2xl font-semibold text-cyan-700 mb-4">Langkah Menghadapi Rasa Takut</h3>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Kenali Rasa Takut.</strong> "Saya takut karena akan presentasi."</li>
+                            <li><strong>Gunakan Pernapasan Sadar.</strong> Untuk menenangkan detak jantung.</li>
+                            <li><strong>Pecah Tugas Besar.</strong> Jika takut gagal, fokus pada langkah kecil pertama (misal: siapkan materi).</li>
+                            <li><strong>Visualisasi Positif.</strong> Bayangkan Anda berhasil melakukannya dengan tenang.</li>
+                        </ol>
+                    `;
+                    break;
+                case 'cemas':
+                    color = 'yellow';
+                    content = `
+                        <h3 class="text-2xl font-semibold text-yellow-700 mb-4">Langkah Meredakan Kecemasan</h3>
+                        <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                            <li><strong>Teknik "Grounding" 5-4-3-2-1.</strong> Sebutkan: 5 hal yang dilihat, 4 hal disentuh, 3 hal didengar, 2 hal dicium, 1 hal dikecap.</li>
+                            <li><strong>Fokus pada Napas.</strong> Tarik napas perlahan, fokus pada udara yang masuk dan keluar.</li>
+                            <li><strong>Tulis Kekhawatiran.</strong> Apa hal terburuk yang mungkin terjadi? Seberapa realistis itu?</li>
+                            <li><strong>Alihkan Fokus.</strong> Lakukan aktivitas fisik ringan (peregangan) atau teka-teki.</li>
+                        </ol>
+                    `;
+                    break;
+            }
+
+            // Terapkan konten dan animasi
+            stepsContainer.innerHTML = content;
+            stepsContainer.className = `p-6 bg-${color}-50 border border-${color}-200 rounded-lg max-w-xl mx-auto text-left slide-in-up`;
+        }
+        
+        // Fungsi untuk memulai kuis setelah isi nama
+        function startQuiz() {
+            currentStudentName = document.getElementById('student-name').value;
+            currentStudentClass = document.getElementById('student-class').value;
+            
+            const nameInput = document.getElementById('student-name');
+            const classInput = document.getElementById('student-class');
+
+            // Reset borders
+            nameInput.classList.remove('border-red-500');
+            classInput.classList.remove('border-red-500');
+
+            // Validasi sederhana
+            if (currentStudentName.trim() === '') {
+                nameInput.classList.add('border-red-500');
+                nameInput.focus();
+                return;
+            }
+            if (currentStudentClass.trim() === '') {
+                classInput.classList.add('border-red-500');
+                classInput.focus();
+                return;
+            }
+
+            // Sembunyikan intro, tampilkan kuis
+            document.getElementById('quiz-intro').style.display = 'none';
+            
+            const quizContainer = document.getElementById('quiz-container');
+            const submitButton = document.getElementById('submit-quiz');
+            
+            quizContainer.style.display = 'block';
+            submitButton.style.display = 'block';
+            
+            setTimeout(() => {
+                quizContainer.classList.add('fade-in');
+                submitButton.classList.add('fade-in');
+            }, 10);
+
+
+            // Baru render kuisnya
+            renderQuiz();
+        }
+
+        // Fungsi Kuis: Render
+        function renderQuiz() {
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = ''; // Kosongkan dulu
+            quizData.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'border border-gray-200 p-5 rounded-lg';
+                
+                let optionsHtml = '';
+                q.options.forEach(option => {
+                    optionsHtml += `
+                        <label class="block p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <input type="radio" name="question${index}" value="${option}" class="mr-3 text-red-600 focus:ring-red-500">
+                            ${option}
+                        </label>
+                    `;
+                });
+
+                questionElement.innerHTML = `
+                    <p class="text-lg font-semibold text-gray-800 mb-4">${index + 1}. ${q.question}</p>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                `;
+                quizContainer.appendChild(questionElement);
+            });
+        }
+
+        // Fungsi Kuis: Submit
+        function submitQuiz() {
+            let score = 0;
+            quizData.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="question${index}"]:checked`);
+                if (selected && selected.value === q.answer) {
+                    score++;
+                }
+            });
+
+            const totalQuestions = quizData.length;
+            const percentage = (score / totalQuestions) * 100;
+            
+            const resultDiv = document.getElementById('quiz-result');
+            const rubricDiv = document.getElementById('quiz-rubric'); 
+            const nextStepsDiv = document.getElementById('quiz-next-steps');
+            const namaSiswaDiv = document.getElementById('hasil-nama-siswa');
+
+            // Tampilkan nama siswa
+            if (currentStudentName) {
+                namaSiswaDiv.textContent = `Hasil untuk: ${currentStudentName} (Kelas: ${currentStudentClass})`;
+                namaSiswaDiv.style.display = 'block';
+            } else {
+                namaSiswaDiv.style.display = 'none';
+            }
+
+            resultDiv.textContent = `${score} / ${totalQuestions} Benar (${percentage.toFixed(0)}%)`;
+
+            let rubricContent = '';
+            let nextStepsContent = '';
+
+            if (percentage === 100) {
+                resultDiv.className = "text-5xl font-bold text-green-600 mb-4";
+                rubricContent = `
+                    <h3 class="font-bold text-lg text-green-700 mb-2">Rubrik: Pemahaman Sangat Baik</h3>
+                    <p class="text-gray-700">Anda dapat mengidentifikasi emosi dengan tepat dalam berbagai skenario yang disajikan.</p>
+                `;
+                nextStepsContent = `
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Apa yang harus dilakukan?</h3>
+                    <p>Luar biasa! Anda memiliki pemahaman yang sangat baik tentang emosi. Teruslah berlatih mengenali emosi diri sendiri dan orang lain.</p>
+                    <p class="mt-2"><strong>Tantangan Anda berikutnya:</strong> Coba gunakan pemahaman ini untuk membantu teman atau siswa yang Anda lihat sedang mengalami emosi kuat.</p>
+                `;
+            } else if (percentage >= 75) {
+                resultDiv.className = "text-5xl font-bold text-red-600 mb-4";
+                 rubricContent = `
+                    <h3 class="font-bold text-lg text-red-700 mb-2">Rubrik: Pemahaman Baik</h3>
+                    <p class="text-gray-700">Anda sudah dapat mengenali sebagian besar emosi, namun mungkin masih tertukar pada situasi yang mirip (misal: cemas dan takut).</p>
+                `;
+                nextStepsContent = `
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Apa yang harus dilakukan?</h3>
+                    <p>Bagus! Anda sudah cukup baik dalam mengenali emosi. Coba perhatikan lagi nuansa antara emosi yang mirip.</p>
+                    <p class="mt-2"><strong>Yang bisa dilakukan:</strong> Tinjau kembali halaman <a href="#modul" onclick="showPage('modul')" class="text-red-600 hover:underline">Mengenal Emosi</a> untuk membedakan ciri-cirinya.</p>
+                `;
+            } else {
+                resultDiv.className = "text-5xl font-bold text-orange-600 mb-4";
+                 rubricContent = `
+                    <h3 class="font-bold text-lg text-orange-700 mb-2">Rubrik: Perlu Ditingkatkan</h3>
+                    <p class="text-gray-700">Anda masih perlu berlatih mengenali tanda-tanda fisik dan situasi yang memicu emosi tertentu.</p>
+                `;
+                nextStepsContent = `
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Apa yang harus dilakukan?</h3>
+                    <p>Tidak apa-apa! Belajar mengenali emosi butuh latihan. Ini adalah keterampilan yang bisa diasah.</p>
+                    <p class="mt-2"><strong>Yang bisa dilakukan:</strong>
+                        <ul class="list-disc list-inside ml-4 space-y-1">
+                            <li>Kunjungi halaman <a href="#modul" onclick="showPage('modul')" class="text-red-600 hover:underline">Mengenal Emosi</a> untuk membaca ulang materi.</li>
+                            <li>Coba <a href="#latihan" onclick="showPage('latihan')" class="text-red-600 hover:underline">Latihan Interaktif</a> untuk memahami cara merespon tiap emosi.</li>
+                        </ul>
+                    </p>
+                `;
+            }
+
+            rubricDiv.innerHTML = rubricContent;
+            nextStepsDiv.innerHTML = nextStepsContent;
+
+            showPage('hasil');
+        }
+
+        // Fungsi Cetak Panduan Guru
+        function printGuide() {
+            document.body.classList.add('printing-guide');
+            window.print();
+            
+            // Hapus kelas setelah dialog print ditutup
+            setTimeout(() => {
+                document.body.classList.remove('printing-guide');
+            }, 500);
+        }
+
+        // Fungsi Cetak Hasil Kuis
+        function printQuizResult() {
+            document.body.classList.add('printing-result');
+            window.print();
+            
+            // Hapus kelas setelah dialog print ditutup
+            setTimeout(() => {
+                document.body.classList.remove('printing-result');
+            }, 500);
+        }
+
+        // Logika untuk Menu Mobile
+        document.getElementById('mobile-menu-button').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Inisialisasi: Tampilkan halaman Beranda saat pertama kali dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('home');
+        });
+    </script>
+</body>
+</html>
+
+
